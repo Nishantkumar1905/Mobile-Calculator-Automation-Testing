@@ -1,0 +1,90 @@
+# Appium Inspector code in json format;
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:deviceName": "Medium Phone API 36",
+  "appium:udid": "emulator-5554",
+  "appium:app": "C:\\Users\\thakur\\OneDrive\\Desktop\\Calculator_8.4.1 (520193683)_Apkpure.apk" (Copy path of your app (click on copy as path))
+}
+
+
+# Eclipse code
+Package name depends on you;
+
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.remote.AndroidMobileCapabilityType;
+import io.appium.java_client.remote.MobileCapabilityType;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.remote.DesiredCapabilities;
+import org.testng.Assert;
+import org.testng.annotations.*;
+
+import java.net.URL;
+import java.util.Scanner;
+
+public class CalculatorTestNG {
+    static AndroidDriver<WebElement> driver;
+    static int num1, num2;
+
+    @BeforeClass
+    public void setup() {
+        try {
+            Scanner sc = new Scanner(System.in);
+            System.out.print("NUM1: ");
+            num1 = sc.nextInt();
+            System.out.print("NUM2: ");
+            num2 = sc.nextInt();
+
+            DesiredCapabilities dc = new DesiredCapabilities();
+            dc.setCapability(MobileCapabilityType.PLATFORM_NAME, "Android");
+            dc.setCapability(MobileCapabilityType.PLATFORM_VERSION, "7.0");
+            dc.setCapability(MobileCapabilityType.DEVICE_NAME, "emulator-5554");
+            dc.setCapability(MobileCapabilityType.AUTOMATION_NAME, "UiAutomator2");
+            dc.setCapability(AndroidMobileCapabilityType.APP_PACKAGE, "com.android.calculator2");
+            dc.setCapability(AndroidMobileCapabilityType.APP_ACTIVITY, "com.android.calculator2.Calculator");
+
+            URL url = new URL("http://127.0.0.1:4723/wd/hub");
+            driver = new AndroidDriver<>(url, dc);
+            System.out.println("Calculator is launched.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Test
+    public void subtractionTest() {
+        enterNumber(num1);
+        clickButton("op_sub");
+        enterNumber(num2);
+        clickButton("eq");
+
+        String result = getResult();
+        System.out.println("\nResult: " + result);
+
+        int expected = num1 - num2;
+        Assert.assertEquals(result, String.valueOf(expected), "\nIncorrect");
+        System.out.println("\ncorrect\n");
+    }
+
+    public void enterNumber(int number) {
+        for (char digit : String.valueOf(number).toCharArray()) {
+            clickButton("digit_" + digit);
+        }
+    }
+
+    public void clickButton(String buttonId) {
+        driver.findElementById("com.android.calculator2:id/" + buttonId).click();
+    }
+
+    public String getResult() {
+        WebElement resultElement = driver.findElementById("com.android.calculator2:id/result");
+        return resultElement.getText().trim();
+    }
+
+    @AfterClass
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+}
